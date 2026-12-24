@@ -1,0 +1,26 @@
+[project]
+name = "ecommerce-ai-agent"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Asim Zaryab",email = "zarvexaisolutions@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi (>=0.168.4,<0.169.0)",
+    "uvicorn (>=0.58.0,<0.59.0)",
+    "sqlalchemy (>=2.1.10,<3.0.0)",
+    "psycopg2-binary (>=2.9.13,<3.0.0)",
+    "pymongo (>=4.20.3,<5.0.0)",
+    "pydantic[email] (>=2.14.4,<3.0.0)",
+    "python-dotenv (>=1.2.4,<2.0.0)",
+    "openai-agents (>=0.30.0,<0.31.0)",
+    "pwdlib[argon2] (>=0.4.2,<0.5.0)",
+    "psycopg[binary] (>=3.3.11,<4.0.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
