@@ -49,16 +49,16 @@ def create_product(product_data:ProductValidations, db:Session = Depends(get_db)
 @ProductRoutes.get("/GetAll", status_code= 200)
 def get_all(search:str|None,category:str|None ,db:Session=Depends(get_db)):
     try:
-        product= db.query(Product).filter(Product.is_active== True).all()
+        query= db.query(Product).filter(Product.is_active== True).all()
         if search:
             query= query.filter(Product.name.ilike(f"%{search}%"))
         if category:
             query=query.filter(Product.category.ilike(category))
-        product.filter().all()
+        products = query.filter().all()
 
         return{
             "status":"success",
-            "data":product,
+            "data":products,
             "message":"Product fetched successfuly"
         }
 
@@ -66,7 +66,7 @@ def get_all(search:str|None,category:str|None ,db:Session=Depends(get_db)):
         raise HTTPException(status_code=500, details=str(e))
 
 
-@ProductRoutes.get("/GetbyID{product_id}",status_code= 200)
+@ProductRoutes.get("/GetbyID/{product_id}",status_code= 200)
 def getbyID (product_id:int|str, db: Session = Depends(get_db)):
     try:
         product=db.query(Product).filter(Product.id==product_id,Product.is_active==True).first()
@@ -86,7 +86,30 @@ def getbyID (product_id:int|str, db: Session = Depends(get_db)):
 @ProductRoutes.update("/Update{product_id}",status_code=200)
 def update_product(product_id:int|str, new_data: ProductValidations, db: Session = Depends(get_db)):
     try:
+        product = db.query(Product).filter(Product.id==product_id, Product.is_active==True).first()
+        if not product:
+            raise HTTPException(status_code=404, details="Product not found")
+        
+        products = db.query(Product).filter(Product.is_active == True).all()
+        for item in products:
+            if item.id != product_id and item.name.lower() == new_data.name.strip().lower():
+                raise HTTPException(status_code=400, detail="Product name already exists")
 
+        product.name = new_data.name
+        product.description = new_data.description
+        product.price = new_data.price
+        product.stock_quantity = new_data.stock_quantity
+        product.low_stock_limit = new_data.low_stock_limit
+        product.category = new_data.category
+        product.image_url = new_data.image_url
+        db.commit()
+        db.refresh(product)
+
+        return{
+            "status":"success",
+            "data":product,
+            "message":"product updated successfuly"
+        }
 
     except Exception as e:
         return{
@@ -94,3 +117,44 @@ def update_product(product_id:int|str, new_data: ProductValidations, db: Session
             "data":[],
             "message":str(e)
         }
+
+
+@ProductRoutes.patch("/{product_id}/stock")
+def update_stock(product_id: int, stock_data: StockValidations, db: Session = Depends(get_db)):
+    try:
+        product = db.query(Product).filter(Product.id == product_id, Product.is_active == True).first()
+        if not product:
+            raise HTTPException(status_code=404, detail="Product not found")
+        if product.stock_quantity + stock_data.quantity < 0:
+            raise HTTPException(status_code=400, detail="Not enough stock")
+
+        product.stock_quantity = product.stock_quantity + stock_data.quantity
+        db.commit()
+        db.refresh(product)
+        return {"status": "Success",
+                "data": product, 
+                "message": "Stock updated successfully"}
+  
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@ProductRoutes.delete("/{product_id}")
+def delete_product(product_id: int, db: Session = Depends(get_db)):
+    try:
+        product = db.query(Product).filter(Product.id == product_id, Product.is_active == True).first()
+        if not product:
+            raise HTTPException(status_code=404, detail="Product not found")
+
+        product.is_active = False
+        db.commit()
+        return {"status": "Success", 
+                "data": [], 
+                "message": "Product deleted successfully"}
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
