@@ -13,3 +13,13 @@ class ProductValidations(BaseModel):
 
 class StockValidations(BaseModel):
     quantity: int 
+
+
+class ProductUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=150)
+    description: str | None = Field(default=None, min_length=1, max_length=500)
+    price: float | None = Field(default=None, gt=0)
+    stock_quantity: int | None = Field(default=None, ge=0)
+    low_stock_limit: int | None = Field(default=None, ge=0)
+    category: str | None = Field(default=None, min_length=1, max_length=100)
+    image_url: str | None = None
