@@ -8,7 +8,7 @@ from app.dependencies import get_current_user
 from app.schemas.user import RegisterValidation, LoginValidation
 
 AuthRoutes= APIRouter()
-password_hasher = PasswordHash()
+password_hasher = PasswordHash.recommended()
 
 @AuthRoutes.post("/register", status_code=201)
 def register(data:RegisterValidation, db : Session = Depends(get_db)):
@@ -42,7 +42,7 @@ def login(data:LoginValidation , db : Session = Depends(get_db)):
     try:
         email= data.email.lower()
         user = db.query(User).filter(User.email==email).first()
-        if not user or not password_hasher.verify(data.password,User.password_hash):
+        if not user or not password_hasher.verify(data.password,user.password_hash):
             raise HTTPException (status_code = 401, Detail = "Wrong email or password")
         
         user.access_token = secrets.token_urlsafe(32)
@@ -50,7 +50,8 @@ def login(data:LoginValidation , db : Session = Depends(get_db)):
         return {"access_token": user.access_token, "token_type": "bearer"}
     except HTTPException:
         raise     
-    except Exception:
+    except Exception as e:
+        print("LOGIN ERROR:", repr(e))  
         db.rollback()
         raise HTTPException(status_code=500, detail="Login failed")
 

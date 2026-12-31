@@ -1,11 +1,5 @@
-# @ProductRoutes.post("/Create", status_code=201)
-# @ProductRoutes.get("/GetAll", status_code=200)
-# @ProductRoutes.get("/GetById/{product_id}", status_code=200)
-# @ProductRoutes.put("/Update/{product_id}", status_code=200)
-# @ProductRoutes.patch("/UpdateStock/{product_id}", status_code=200)
-# @ProductRoutes.delete("/Delete/{product_id}", status_code=200)
-
 from fastapi import APIRouter, Depends, HTTPException
+from app.dependencies import require_admin
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from app.database.postgres import get_db
@@ -14,8 +8,8 @@ from app.schemas.product import ProductValidations, StockValidations, ProductUpd
 
 ProductRoutes= APIRouter()
 
-@ProductRoutes.post("/Create", status_code=201)
-def create_product(product_data:ProductValidations, db:Session = Depends(get_db)):
+@ProductRoutes.post("/create", status_code=201)
+def create_product(product_data:ProductValidations, db:Session = Depends(get_db), admin=Depends(require_admin)):
     try:
         product= db.query(Product).filter(Product.is_active==True).all()
         for item in product:
@@ -45,7 +39,7 @@ def create_product(product_data:ProductValidations, db:Session = Depends(get_db)
         raise HTTPException(status_code= 500, detail= str(e))
 
 
-@ProductRoutes.get("/GetAll", status_code= 200)
+@ProductRoutes.get("/getall", status_code= 200)
 def get_all(search:str|None=None,category:str|None=None ,db:Session=Depends(get_db)):
     try:
         query= db.query(Product).filter(Product.is_active== True)
@@ -65,7 +59,7 @@ def get_all(search:str|None=None,category:str|None=None ,db:Session=Depends(get_
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@ProductRoutes.get("/GetByID/{product_id}",status_code= 200)
+@ProductRoutes.get("/getbyid/{product_id}",status_code= 200)
 def getbyID (product_id:int, db: Session = Depends(get_db)):
     try:
         product=db.query(Product).filter(Product.id==product_id,Product.is_active==True).first()
@@ -84,8 +78,8 @@ def getbyID (product_id:int, db: Session = Depends(get_db)):
 
 
 
-@ProductRoutes.put("/Update/{product_id}")
-def update_product(product_id: int, updated_data: ProductUpdate, db: Session = Depends(get_db)):
+@ProductRoutes.put("/update/{product_id}")
+def update_product(product_id: int, updated_data: ProductUpdate, db: Session = Depends(get_db), admin=Depends(require_admin)):
     try:
         product = db.query(Product).filter(Product.id == product_id, Product.is_active == True).first()
         if not product:
@@ -117,8 +111,8 @@ def update_product(product_id: int, updated_data: ProductUpdate, db: Session = D
 
 
 
-@ProductRoutes.patch("Stock/{product_id}")
-def update_stock(product_id: int, stock_data: StockValidations, db: Session = Depends(get_db)):
+@ProductRoutes.patch("/stock/{product_id}")
+def update_stock(product_id: int, stock_data: StockValidations, db: Session = Depends(get_db), admin=Depends(require_admin)):
     try:
         product = db.query(Product).filter(Product.id == product_id, Product.is_active == True).first()
         if not product:
@@ -139,8 +133,8 @@ def update_stock(product_id: int, stock_data: StockValidations, db: Session = De
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@ProductRoutes.delete("/Delete/{product_id}")
-def delete_product(product_id: int, db: Session = Depends(get_db)):
+@ProductRoutes.delete("/delete/{product_id}")
+def delete_product(product_id: int, db: Session = Depends(get_db), admin=Depends(require_admin)):
     try:
         product = db.query(Product).filter(Product.id == product_id, Product.is_active == True).first()
         if not product:

@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field
+from app.dependencies import require_admin
 from typing import Optional
 
 class ProductValidations(BaseModel):
