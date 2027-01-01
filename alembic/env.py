@@ -6,6 +6,7 @@ from app.config import POSTGRES_URL
 from app.database.postgres import Base
 from app.models.product import Product
 from app.models.user import User
+from app.models.cart import Cart
 
 from alembic import context
 

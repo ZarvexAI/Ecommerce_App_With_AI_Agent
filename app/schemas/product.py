@@ -1,5 +1,4 @@
 from pydantic import BaseModel, Field
-from app.dependencies import require_admin
 from typing import Optional
 
 class ProductValidations(BaseModel):
@@ -16,7 +15,7 @@ class StockValidations(BaseModel):
     quantity: int 
 
 
-class ProductUpdate(BaseModel):
+class ProductUpdateValidations(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=150)
     description: str | None = Field(default=None, min_length=1, max_length=500)
     price: float | None = Field(default=None, gt=0)

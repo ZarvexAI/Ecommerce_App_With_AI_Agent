@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 from app.database.postgres import get_db
 from app.models.product import Product
-from app.schemas.product import ProductValidations, StockValidations, ProductUpdate
+from app.schemas.product import ProductValidations, StockValidations, ProductUpdateValidations
 
 ProductRoutes= APIRouter()
 
@@ -79,7 +79,7 @@ def getbyID (product_id:int, db: Session = Depends(get_db)):
 
 
 @ProductRoutes.put("/update/{product_id}")
-def update_product(product_id: int, updated_data: ProductUpdate, db: Session = Depends(get_db), admin=Depends(require_admin)):
+def update_product(product_id: int, updated_data: ProductUpdateValidations, db: Session = Depends(get_db), admin=Depends(require_admin)):
     try:
         product = db.query(Product).filter(Product.id == product_id, Product.is_active == True).first()
         if not product:
