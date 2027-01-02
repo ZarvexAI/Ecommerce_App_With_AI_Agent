@@ -6,3 +6,4 @@ class CartValidations(BaseModel):
 
 class CartUpdateValidations(BaseModel):
     quantity : int = Field(gt=0)
+    

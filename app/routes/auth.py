@@ -27,7 +27,7 @@ def register(data:RegisterValidation, db : Session = Depends(get_db)):
         db.refresh(new_user)
 
         return {"status":"success",
-                "data":new_user,
+                "data": {"id": new_user.id, "full_name": new_user.full_name, "email": new_user.email},
                 "message": "User registered successfully"}
     
     except HTTPException:
@@ -43,7 +43,7 @@ def login(data:LoginValidation , db : Session = Depends(get_db)):
         email= data.email.lower()
         user = db.query(User).filter(User.email==email).first()
         if not user or not password_hasher.verify(data.password,user.password_hash):
-            raise HTTPException (status_code = 401, Detail = "Wrong email or password")
+            raise HTTPException (status_code = 401, detail = "Wrong email or password")
         
         user.access_token = secrets.token_urlsafe(32)
         db.commit()

@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from decimals import Decimal
 
 from app.models.cart import Cart
 from app.models.product import Product
